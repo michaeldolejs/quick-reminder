@@ -56,6 +56,13 @@ func parse(_ raw: String) -> Parsed {
     return Parsed(title: title, due: date, hasTime: hasTime, high: high)
 }
 
+extension Date {
+    func roundedToQuarter() -> Date {
+        let t = timeIntervalSinceReferenceDate
+        return Date(timeIntervalSinceReferenceDate: (t / 900).rounded(.up) * 900)
+    }
+}
+
 // MARK: - Reminders
 
 @MainActor final class Store: ObservableObject {
@@ -157,9 +164,14 @@ struct QuickAddView: View {
     @State private var text = ""
     @State private var added = false
     @State private var error: String?
+    @State private var remind: Date?          // picked in the panel; wins over a date typed in the text
     @FocusState private var focused: Bool
 
-    var parsed: Parsed { parse(text) }
+    var parsed: Parsed {
+        var p = parse(text)
+        if let remind { p.due = remind; p.hasTime = true }
+        return p
+    }
     var tint: Color { store.list.map { Color(nsColor: $0.color) } ?? .orange }
 
     var body: some View {
@@ -175,12 +187,16 @@ struct QuickAddView: View {
                         .onSubmit(add)
                 }
                 HStack(spacing: 8) {
-                    if let d = parsed.dueText { chip(d, "calendar") }
+                    remindMenu
+                    if remind != nil {
+                        DatePicker("", selection: Binding(get: { remind ?? Date() }, set: { remind = $0 }),
+                                   displayedComponents: [.date, .hourAndMinute])
+                            .datePickerStyle(.field).labelsHidden().fixedSize()
+                        Button { remind = nil } label: { Image(systemName: "xmark.circle.fill") }
+                            .buttonStyle(.plain).foregroundStyle(.secondary).help("No reminder")
+                    } else if let d = parsed.dueText { chip(d, "calendar") }
                     if parsed.high { chip("High priority", "exclamationmark") }
                     if let error { Text(error).foregroundStyle(.red).lineLimit(1) }
-                    else if parsed.dueText == nil && !parsed.high {
-                        Text("Try “tomorrow 3pm” or a leading “!”").foregroundStyle(.tertiary)
-                    }
                     Spacer()
                     Picker("", selection: $store.listID) {
                         ForEach(store.lists, id: \.calendarIdentifier) { c in
@@ -207,6 +223,35 @@ struct QuickAddView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .onExitCommand(perform: close)
         .onAppear { focused = true }
+    }
+
+    /// Quick presets for when the reminder should notify.
+    var presets: [(String, Date)] {
+        let cal = Calendar.current, now = Date()
+        func at(_ h: Int, _ dayOffset: Int) -> Date {
+            cal.date(bySettingHour: h, minute: 0, second: 0, of: cal.date(byAdding: .day, value: dayOffset, to: now)!)!
+        }
+        let tf = DateFormatter(); tf.locale = .current; tf.dateStyle = .none; tf.timeStyle = .short
+        var out: [(String, Date)] = [("In 1 hour", now.addingTimeInterval(3600).roundedToQuarter())]
+        if at(18, 0) > now.addingTimeInterval(1800) { out.append(("This evening, \(tf.string(from: at(18, 0)))", at(18, 0))) }
+        out.append(("Tomorrow morning, \(tf.string(from: at(9, 1)))", at(9, 1)))
+        out.append(("Tomorrow evening, \(tf.string(from: at(18, 1)))", at(18, 1)))
+        let monday = cal.nextDate(after: now, matching: DateComponents(hour: 9, minute: 0, weekday: 2), matchingPolicy: .nextTime)!
+        out.append(("Next Monday, \(tf.string(from: monday))", monday))
+        return out
+    }
+
+    var remindMenu: some View {
+        Menu {
+            ForEach(presets, id: \.0) { p in Button(p.0) { remind = p.1 } }
+            Divider()
+            Button("Custom date & time…") { remind = remind ?? presets.first { $0.0.hasPrefix("Tomorrow morning") }?.1 }
+            if remind != nil { Button("No reminder") { remind = nil } }
+        } label: {
+            Label(remind == nil ? "Remind me" : "Remind", systemImage: remind == nil ? "bell" : "bell.fill")
+        }
+        .menuStyle(.button).buttonStyle(.bordered).fixedSize()
+        .tint(tint)
     }
 
     func chip(_ s: String, _ icon: String) -> some View {
