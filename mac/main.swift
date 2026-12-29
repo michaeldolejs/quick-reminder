@@ -407,7 +407,7 @@ final class Panel: NSPanel {
                             EventHotKeyID(signature: OSType(0x5152_4D44), id: 1), GetApplicationEventTarget(), 0, &hotKey)
     }
 
-    /// If a newer build sits in the Dropbox folder, reinstall it and quit (Install.command starts the new one).
+    /// If a newer build sits in the build folder, reinstall it and quit (Install.command starts the new one).
     func checkForUpdate() {
         // A copy from GitHub Releases updates through GitHub and never runs an installer from disk.
         guard ReleaseCheck.repo == nil, let src = source else { return }

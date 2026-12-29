@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Builds "Quick Reminder.app" into ../dist and installs it on this Mac.
 # Other Mac: double-click dist/Install.command once; after that it updates itself
-# whenever a newer build lands in dist (via Dropbox). Needs only Command Line Tools.
+# whenever a newer build lands in dist. Needs only Command Line Tools.
 # Release mode (GitHub Actions): RELEASE_VERSION=1.2 GITHUB_REPO=owner/repo ./build.sh
 #   builds a universal app and packs ../release/Quick-Reminder-<version>.dmg; installs nothing.
 set -e
@@ -10,7 +10,7 @@ VERSION="${RELEASE_VERSION:-1.0}"
 DIST="$(cd .. && pwd)/dist"
 ARCHS=(arm64)
 if [[ -n "$RELEASE_VERSION" ]]; then
-  # Build and sign outside Dropbox: it adds file attributes while syncing, which breaks codesign.
+  # Build and sign outside synced folders: syncing adds file attributes, which breaks codesign.
   OUT="$(cd .. && pwd)/release"; rm -rf "$OUT" && mkdir -p "$OUT"
   DIST=$(mktemp -d); trap 'rm -rf "$DIST"' EXIT
   ARCHS=(arm64 x86_64)
@@ -85,7 +85,7 @@ cat > "$WX/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 if [[ -n "$RELEASE_VERSION" ]]; then
-  # A downloaded copy checks GitHub for new versions instead of Dropbox.
+  # A downloaded copy checks GitHub for new versions instead of the build folder.
   plutil -insert GitHubRepo -string "${GITHUB_REPO:-michaeldolejs/quick-reminder}" "$APP/Contents/Info.plist"
 fi
 xattr -cr "$APP"

@@ -9,7 +9,7 @@ pkill -x QuickReminder 2>/dev/null; sleep 0.5
 mkdir -p "$HOME/Applications"
 rm -rf "$DEST"
 ditto --norsrc --noextattr "$SRC/Quick Reminder.app" "$DEST"
-xattr -cr "$DEST"                       # strip Dropbox attributes
+xattr -cr "$DEST"                       # strip sync attributes
 codesign --force -s - --entitlements "$SRC/.widget.entitlements" "$DEST/Contents/PlugIns/QuickReminderWidget.appex" 2>/dev/null
 codesign --force -s - "$DEST" 2>/dev/null
 # register the app and its widget so it shows up in Edit Widgets
