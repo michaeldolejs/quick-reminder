@@ -1,3 +1,5 @@
+![Quick Reminder](docs/preview.png)
+
 # Quick Reminder
 
 Add a reminder to Apple Reminders from the desktop in two seconds.
