@@ -2,3 +2,5 @@
 # Build output — distributed via Dropbox, not git
 dist/
 mac/.build/
+# GitHub release build output
+release/

@@ -88,7 +88,7 @@ extension Date {
         guard access else { writeSnapshot(["access": false]); return }
         lists = ek.calendars(for: .reminder).sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         if !lists.contains(where: { $0.calendarIdentifier == listID }) {
-            // default: Michael's "General-To-Do" list, else the system default list
+            // default: a "General-To-Do" list if there is one, else the system default list
             func key(_ s: String) -> String { s.lowercased().filter { $0.isLetter } }
             let preferred = lists.first { key($0.title) == key(defaultListName) }
             listID = (preferred ?? ek.defaultCalendarForNewReminders() ?? lists.first)?.calendarIdentifier ?? ""
@@ -311,6 +311,7 @@ final class Panel: NSPanel {
         }
         Task { await store.requestAccess() }
         checkForUpdate()
+        ReleaseCheck.start()
         Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { _ in
             MainActor.assumeIsolated { self.checkForUpdate() }
         }
@@ -408,7 +409,8 @@ final class Panel: NSPanel {
 
     /// If a newer build sits in the Dropbox folder, reinstall it and quit (Install.command starts the new one).
     func checkForUpdate() {
-        guard let src = source else { return }
+        // A copy from GitHub Releases updates through GitHub and never runs an installer from disk.
+        guard ReleaseCheck.repo == nil, let src = source else { return }
         let installer = src + "/Install.command"
         func build(_ b: Bundle?) -> Int { Int(b?.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0 }
         guard build(Bundle(path: src + "/Quick Reminder.app")) > build(Bundle.main),
