@@ -1,6 +1,6 @@
 // Quick Reminder — add a reminder to Apple Reminders from anywhere.
 // A small menu bar app: a desktop widget, a global shortcut (⌃⌥R) and the menu open a
-// Spotlight-like panel; type, press Return, done. Dates in the text ("tomorrow 3pm") become
+// quick-add panel; type, press Return, done. Dates in the text ("tomorrow 3pm") become
 // the due date, a leading "!" makes it high priority.
 
 import AppKit
