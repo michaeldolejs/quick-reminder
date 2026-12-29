@@ -8,7 +8,7 @@ Add a reminder to Apple Reminders from the desktop in two seconds.
 - **Shortcut ⌃⌥R** anywhere, or the checklist icon in the menu bar.
 - Type and press Return. Dates in the text become the due date (“Call the printer tomorrow 3pm”). A leading `!` makes it high priority. Esc closes.
 - **Remind me** button in the panel: In 1 hour, This evening, Tomorrow morning/evening, Next Monday, or a custom date and time. It sets the due date with a notification and wins over a date typed in the text.
-- New reminders go to a list named **General-To-Do** if you have one, otherwise to your default list; the list picker in the panel remembers your choice on each Mac.
+- New reminders go to a list named **General-To-Do** if you have one, otherwise to your default list; the list picker in the panel remembers your choice.
 
 ## Download
 
@@ -22,13 +22,13 @@ When a new version comes out, Quick Reminder tells you and offers the download. 
 
 ## Build from source
 
-Build on one Mac (Command Line Tools are enough):
+Apple's Command Line Tools are enough (no Xcode):
 
 ```
 mac/build.sh
 ```
 
-This builds `dist/Quick Reminder.app` and installs it into `~/Applications`. On the other Mac, double-click `dist/Install.command` once. After that each Mac updates itself whenever a newer build lands in `dist/` via Dropbox.
+This builds `dist/Quick Reminder.app` and installs it into `~/Applications`.
 
 ## Contact
 
